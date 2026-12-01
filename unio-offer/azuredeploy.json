@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "10428519393071435992"
+      "templateHash": "2593302207305934962"
     }
   },
   "parameters": {
@@ -18,7 +18,7 @@
     },
     "offerDescription": {
       "type": "string",
-      "defaultValue": "Unio Digital managed IT services. Unio technicians get read access and request time-limited write access through PIM. Unio Finance gets read access to cost data. Invoices are not visible through this offer.",
+      "defaultValue": "Unio Digital managed IT services. Unio technicians have read and monitoring access; write access is just-in-time through Privileged Identity Management with MFA and a ticket. Unio Finance can read cost data.",
       "metadata": {
         "description": "Offer description shown to the client."
       }
@@ -34,28 +34,42 @@
       "type": "string",
       "defaultValue": "ede663ac-df17-4527-a18f-4b445343956f",
       "metadata": {
-        "description": "Object ID of the M365 GDAP Tier 1 group in the Unio tenant."
+        "description": "M365 GDAP Tier 1 group object ID."
       }
     },
     "tier2GroupId": {
       "type": "string",
       "defaultValue": "88f7efa0-1f13-4ab1-b5bb-3fb25a75071b",
       "metadata": {
-        "description": "Object ID of the M365 GDAP Tier 2 group in the Unio tenant."
+        "description": "M365 GDAP Tier 2 group object ID."
       }
     },
     "tier3GroupId": {
       "type": "string",
       "defaultValue": "b5fe58ad-96fc-4c9b-b54c-2c0088475cc2",
       "metadata": {
-        "description": "Object ID of the M365 GDAP Tier 3 group in the Unio tenant."
+        "description": "M365 GDAP Tier 3 group object ID."
+      }
+    },
+    "tier3PrivilegedGroupId": {
+      "type": "string",
+      "defaultValue": "25695eb2-b99e-400a-8663-e6d0eeefae91",
+      "metadata": {
+        "description": "M365 GDAP Tier 3 Privileged group object ID (PIM for groups, eligible members only)."
       }
     },
     "financeGroupId": {
       "type": "string",
       "defaultValue": "e49e301d-26c8-4d3e-b344-7aada583b7d5",
       "metadata": {
-        "description": "Object ID of the Finance group in the Unio tenant."
+        "description": "Finance group object ID."
+      }
+    },
+    "scopedTier2GroupIds": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": {
+        "description": "Optional. This client's \"M365 GDAP Tier 2 Scoped - <client>\" group object IDs, for example Mako Mining. Empty for most clients."
       }
     },
     "unioAppServicePrincipalId": {
@@ -64,50 +78,51 @@
       "metadata": {
         "description": "Optional. Object ID of the Unio App cost-reader service principal. Leave empty until it exists."
       }
-    },
-    "tier2MaxActivation": {
-      "type": "string",
-      "defaultValue": "PT4H",
-      "metadata": {
-        "description": "Longest a Tier 2 Monitoring Contributor activation may last (ISO 8601, PT30M to PT8H)."
-      }
-    },
-    "tier3MaxActivation": {
-      "type": "string",
-      "defaultValue": "PT8H",
-      "metadata": {
-        "description": "Longest a Tier 3 Contributor activation may last (ISO 8601, PT30M to PT8H)."
-      }
     }
   },
   "variables": {
     "roles": {
       "reader": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
       "contributor": "b24988ac-6180-42a0-ab88-20f7382dd24c",
-      "costManagementReader": "72fafb9e-0641-4937-9268-a91bfd8191a3",
       "monitoringContributor": "749f88d5-cbae-40b8-bcfc-e573ddc772fa",
+      "costManagementReader": "72fafb9e-0641-4937-9268-a91bfd8191a3",
       "delegationDelete": "91c1777a-f3dc-4fae-b103-61d183457e46"
     },
-    "standingAuthorizations": [
+    "tierAuthorizations": [
       {
         "principalId": "[parameters('tier1GroupId')]",
-        "principalIdDisplayName": "Unio Tier 1 Technicians",
+        "principalIdDisplayName": "M365 GDAP Tier 1",
         "roleDefinitionId": "[variables('roles').reader]"
       },
       {
         "principalId": "[parameters('tier2GroupId')]",
-        "principalIdDisplayName": "Unio Tier 2 Technicians",
+        "principalIdDisplayName": "M365 GDAP Tier 2",
+        "roleDefinitionId": "[variables('roles').reader]"
+      },
+      {
+        "principalId": "[parameters('tier2GroupId')]",
+        "principalIdDisplayName": "M365 GDAP Tier 2",
+        "roleDefinitionId": "[variables('roles').monitoringContributor]"
+      },
+      {
+        "principalId": "[parameters('tier3GroupId')]",
+        "principalIdDisplayName": "M365 GDAP Tier 3",
         "roleDefinitionId": "[variables('roles').reader]"
       },
       {
         "principalId": "[parameters('tier3GroupId')]",
-        "principalIdDisplayName": "Unio Tier 3 Engineers",
-        "roleDefinitionId": "[variables('roles').reader]"
+        "principalIdDisplayName": "M365 GDAP Tier 3",
+        "roleDefinitionId": "[variables('roles').monitoringContributor]"
       },
       {
         "principalId": "[parameters('tier3GroupId')]",
-        "principalIdDisplayName": "Unio Tier 3 Engineers",
+        "principalIdDisplayName": "M365 GDAP Tier 3",
         "roleDefinitionId": "[variables('roles').delegationDelete]"
+      },
+      {
+        "principalId": "[parameters('tier3PrivilegedGroupId')]",
+        "principalIdDisplayName": "M365 GDAP Tier 3 Privileged (PIM)",
+        "roleDefinitionId": "[variables('roles').contributor]"
       },
       {
         "principalId": "[parameters('financeGroupId')]",
@@ -115,33 +130,8 @@
         "roleDefinitionId": "[variables('roles').costManagementReader]"
       }
     ],
-    "appAuthorizations": "[if(empty(parameters('unioAppServicePrincipalId')), createArray(), createArray(createObject('principalId', parameters('unioAppServicePrincipalId'), 'principalIdDisplayName', 'Unio App (cost reader)', 'roleDefinitionId', variables('roles').reader), createObject('principalId', parameters('unioAppServicePrincipalId'), 'principalIdDisplayName', 'Unio App (cost reader)', 'roleDefinitionId', variables('roles').costManagementReader)))]",
-    "eligibleAuthorizations": [
-      {
-        "principalId": "[parameters('tier2GroupId')]",
-        "principalIdDisplayName": "Unio Tier 2 Technicians",
-        "roleDefinitionId": "[variables('roles').monitoringContributor]",
-        "justInTimeAccessPolicy": {
-          "multiFactorAuthProvider": "Azure",
-          "maximumActivationDuration": "[parameters('tier2MaxActivation')]",
-          "managedByTenantApprovers": [
-            {
-              "principalId": "[parameters('tier3GroupId')]",
-              "principalIdDisplayName": "Unio Tier 3 Engineers"
-            }
-          ]
-        }
-      },
-      {
-        "principalId": "[parameters('tier3GroupId')]",
-        "principalIdDisplayName": "Unio Tier 3 Engineers",
-        "roleDefinitionId": "[variables('roles').contributor]",
-        "justInTimeAccessPolicy": {
-          "multiFactorAuthProvider": "Azure",
-          "maximumActivationDuration": "[parameters('tier3MaxActivation')]"
-        }
-      }
-    ]
+    "scopedAuthorizations": "[flatten(map(parameters('scopedTier2GroupIds'), lambda('g', createArray(createObject('principalId', lambdaVariables('g'), 'principalIdDisplayName', 'M365 GDAP Tier 2 Scoped', 'roleDefinitionId', variables('roles').reader), createObject('principalId', lambdaVariables('g'), 'principalIdDisplayName', 'M365 GDAP Tier 2 Scoped', 'roleDefinitionId', variables('roles').monitoringContributor)))))]",
+    "appAuthorizations": "[if(empty(parameters('unioAppServicePrincipalId')), createArray(), createArray(createObject('principalId', parameters('unioAppServicePrincipalId'), 'principalIdDisplayName', 'Unio App (cost reader)', 'roleDefinitionId', variables('roles').reader), createObject('principalId', parameters('unioAppServicePrincipalId'), 'principalIdDisplayName', 'Unio App (cost reader)', 'roleDefinitionId', variables('roles').costManagementReader)))]"
   },
   "resources": [
     {
@@ -152,8 +142,7 @@
         "registrationDefinitionName": "[parameters('offerName')]",
         "description": "[parameters('offerDescription')]",
         "managedByTenantId": "[parameters('managedByTenantId')]",
-        "authorizations": "[concat(variables('standingAuthorizations'), variables('appAuthorizations'))]",
-        "eligibleAuthorizations": "[variables('eligibleAuthorizations')]"
+        "authorizations": "[concat(variables('tierAuthorizations'), variables('scopedAuthorizations'), variables('appAuthorizations'))]"
       }
     },
     {

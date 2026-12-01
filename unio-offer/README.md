@@ -2,13 +2,18 @@
 
 Delegates a client Azure subscription to Unio Digital with least-privilege access.
 
-| Who (Unio tenant) | Standing access | Just-in-time access (PIM) |
-|---|---|---|
-| Tier 1 Technicians | Reader | none |
-| Tier 2 Technicians | Reader | Monitoring Contributor, MFA, up to 4 hours, approved by Tier 3 |
-| Tier 3 Engineers | Reader, remove-delegation | Contributor, MFA, up to 8 hours |
-| Finance | Cost Management Reader | none |
-| Unio App (optional) | Reader, Cost Management Reader | none |
+It uses the same Unio groups and tiers as GDAP (vault: `gdap-pim-operations-runbook`).
+
+| Unio group | Access in the client subscription |
+|---|---|
+| M365 GDAP Tier 1 | Reader |
+| M365 GDAP Tier 2 | Reader, Monitoring Contributor |
+| M365 GDAP Tier 2 Scoped - <client> | Reader, Monitoring Contributor, that client only (`scopedTier2GroupIds`) |
+| M365 GDAP Tier 3 | Reader, Monitoring Contributor, remove the delegation |
+| M365 GDAP Tier 3 Privileged | Contributor, only while a member has activated it in PIM (MFA, ticket, justification, 4 hours) |
+| M365 GDAP GA - <client> | none |
+| Finance | Cost Management Reader |
+| Unio App (optional) | Reader, Cost Management Reader |
 
 No individual user is named in the offer. Access changes are made by changing group membership in the Unio tenant, not by redeploying.
 
@@ -30,12 +35,12 @@ The deployment must be run by someone in the **client** tenant with Owner on the
 
 - **Invoices.** Lighthouse delegates a subscription, not the client's billing account. Finance sees cost data per resource and service, not the Microsoft invoice.
 - **Client Conditional Access.** It does not apply to Unio users. MFA and Conditional Access on these groups are enforced in the Unio tenant.
-- **Diagnostic settings that send to Event Hubs or storage.** They need storage or Event Hub keys, so they require Tier 3 Contributor activation.
+- **Diagnostic settings that send to Event Hubs or storage.** They need storage or Event Hub keys, so they require a Tier 3 Privileged activation.
 
 ## Requirements in the Unio tenant
 
-- All four groups are security groups.
-- Everyone who activates a just-in-time role has an Entra ID P2 or Entra ID Governance license.
+- All groups are security groups.
+- Tier 3 Privileged has eligible members only, under the GDAP PIM policy. Everyone eligible has an Entra ID P2 or Entra ID Governance license.
 
 ## Updating an existing client
 
