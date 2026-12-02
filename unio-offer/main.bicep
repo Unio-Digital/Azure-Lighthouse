@@ -19,7 +19,7 @@
 //   M365 GDAP Tier 3                 Reader, Monitoring Contributor, remove delegation
 //   M365 GDAP Tier 3 Privileged      Contributor (active only while PIM-activated)
 //   M365 GDAP GA <client>            none (client-tenant escape hatch, used to onboard)
-//   Finance                          Cost Management Reader
+//   Finance security group           Cost Management Reader (optional, see financeGroupId)
 //   Unio App service principal       Reader, Cost Management Reader (optional)
 
 targetScope = 'subscription'
@@ -45,8 +45,8 @@ param tier3GroupId string = 'b5fe58ad-96fc-4c9b-b54c-2c0088475cc2'
 @description('M365 GDAP Tier 3 Privileged group object ID (PIM for groups, eligible members only).')
 param tier3PrivilegedGroupId string = '25695eb2-b99e-400a-8663-e6d0eeefae91'
 
-@description('Finance group object ID.')
-param financeGroupId string = 'e49e301d-26c8-4d3e-b344-7aada583b7d5'
+@description('Optional. Object ID of a Finance SECURITY group for cost data. Lighthouse rejects Microsoft 365 groups, so the "Finance" M365 group cannot be used. Leave empty until the security group exists.')
+param financeGroupId string = ''
 
 @description('Optional. This client\'s "M365 GDAP Tier 2 Scoped - <client>" group object IDs, for example Mako Mining. Empty for most clients.')
 param scopedTier2GroupIds array = []
@@ -71,6 +71,9 @@ var tierAuthorizations = [
   { principalId: tier3GroupId, principalIdDisplayName: 'M365 GDAP Tier 3', roleDefinitionId: roles.monitoringContributor }
   { principalId: tier3GroupId, principalIdDisplayName: 'M365 GDAP Tier 3', roleDefinitionId: roles.delegationDelete }
   { principalId: tier3PrivilegedGroupId, principalIdDisplayName: 'M365 GDAP Tier 3 Privileged (PIM)', roleDefinitionId: roles.contributor }
+]
+
+var financeAuthorizations = empty(financeGroupId) ? [] : [
   { principalId: financeGroupId, principalIdDisplayName: 'Unio Finance', roleDefinitionId: roles.costManagementReader }
 ]
 
@@ -90,7 +93,7 @@ resource definition 'Microsoft.ManagedServices/registrationDefinitions@2022-10-0
     registrationDefinitionName: offerName
     description: offerDescription
     managedByTenantId: managedByTenantId
-    authorizations: concat(tierAuthorizations, scopedAuthorizations, appAuthorizations)
+    authorizations: concat(tierAuthorizations, financeAuthorizations, scopedAuthorizations, appAuthorizations)
   }
 }
 

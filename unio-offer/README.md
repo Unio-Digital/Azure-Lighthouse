@@ -12,7 +12,7 @@ It uses the same Unio groups and tiers as GDAP (vault: `gdap-pim-operations-runb
 | M365 GDAP Tier 3 | Reader, Monitoring Contributor, remove the delegation |
 | M365 GDAP Tier 3 Privileged | Contributor, only while a member has activated it in PIM (MFA, ticket, justification, 4 hours) |
 | M365 GDAP GA - <client> | none |
-| Finance | Cost Management Reader |
+| Finance security group (optional, `financeGroupId`) | Cost Management Reader |
 | Unio App (optional) | Reader, Cost Management Reader |
 
 No individual user is named in the offer. Access changes are made by changing group membership in the Unio tenant, not by redeploying.
@@ -39,7 +39,7 @@ The deployment must be run by someone in the **client** tenant with Owner on the
 
 ## Requirements in the Unio tenant
 
-- All groups are security groups.
+- All groups are security groups. Lighthouse rejects Microsoft 365 groups, which is why the `Finance` M365 group is not used.
 - Tier 3 Privileged has eligible members only, under the GDAP PIM policy. Everyone eligible has an Entra ID P2 or Entra ID Governance license.
 
 ## Updating an existing client
