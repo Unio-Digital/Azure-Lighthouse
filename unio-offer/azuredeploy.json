@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "2413276591707761771"
+      "templateHash": "1421494302940013106"
     }
   },
   "parameters": {
@@ -60,9 +60,9 @@
     },
     "financeGroupId": {
       "type": "string",
-      "defaultValue": "",
+      "defaultValue": "4d801e06-4493-402d-9b4c-384249942857",
       "metadata": {
-        "description": "Optional. Object ID of a Finance SECURITY group for cost data. Lighthouse rejects Microsoft 365 groups, so the \"Finance\" M365 group cannot be used. Leave empty until the security group exists."
+        "description": "M365 GDAP Finance group object ID (security group, cost data only). Lighthouse rejects Microsoft 365 groups, so the \"Finance\" M365 group is not used. Empty removes the Finance grant."
       }
     },
     "scopedTier2GroupIds": {
@@ -125,7 +125,7 @@
         "roleDefinitionId": "[variables('roles').contributor]"
       }
     ],
-    "financeAuthorizations": "[if(empty(parameters('financeGroupId')), createArray(), createArray(createObject('principalId', parameters('financeGroupId'), 'principalIdDisplayName', 'Unio Finance', 'roleDefinitionId', variables('roles').costManagementReader)))]",
+    "financeAuthorizations": "[if(empty(parameters('financeGroupId')), createArray(), createArray(createObject('principalId', parameters('financeGroupId'), 'principalIdDisplayName', 'M365 GDAP Finance', 'roleDefinitionId', variables('roles').costManagementReader)))]",
     "scopedAuthorizations": "[flatten(map(parameters('scopedTier2GroupIds'), lambda('g', createArray(createObject('principalId', lambdaVariables('g'), 'principalIdDisplayName', 'M365 GDAP Tier 2 Scoped', 'roleDefinitionId', variables('roles').reader), createObject('principalId', lambdaVariables('g'), 'principalIdDisplayName', 'M365 GDAP Tier 2 Scoped', 'roleDefinitionId', variables('roles').monitoringContributor)))))]",
     "appAuthorizations": "[if(empty(parameters('unioAppServicePrincipalId')), createArray(), createArray(createObject('principalId', parameters('unioAppServicePrincipalId'), 'principalIdDisplayName', 'Unio App (cost reader)', 'roleDefinitionId', variables('roles').reader), createObject('principalId', parameters('unioAppServicePrincipalId'), 'principalIdDisplayName', 'Unio App (cost reader)', 'roleDefinitionId', variables('roles').costManagementReader)))]"
   },
