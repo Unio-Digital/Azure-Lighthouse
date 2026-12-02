@@ -1,10 +1,11 @@
+# Unio Digital Azure Lighthouse
 
-# Deploy to Azure buttons
+The Azure Lighthouse offer that delegates a client Azure subscription to Unio Digital.
 
-Name | Description   | Auto-deploy   |
------| ------------- |--------------- |
-| Azure Lighthouse - Subscription Deployment |onboard a *subscription* | [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FUnio-Digital%2FAzure-Lighthouse%2Fmaster%2Ftemplates%2Fdelegated-resource-management%2Fsubscription%2Fsubscription.json)
+Everything is in [`unio-offer/`](unio-offer/): the template source (`main.bicep`), the deployable file (`azuredeploy.json`), the access each Unio group gets, and deploy instructions.
 
+[![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FUnio-Digital%2FAzure-Lighthouse%2Fmaster%2Funio-offer%2Fazuredeploy.json)
 
-**Special Instructions (for MSPs):**
-To customize, fork this repository, and follow [these](https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-to-azure-button) instructions to update the links to enable your customers to deploy your templates into their Azure environments.
+Run it as an Owner of the client subscription, signed in to the client tenant. Redeploying over an existing Unio delegation replaces it in place.
+
+This repository started as a fork of [Azure/Azure-Lighthouse-samples](https://github.com/Azure/Azure-Lighthouse-samples). The Microsoft samples and the earlier Unio template were removed in favor of the offer above.
