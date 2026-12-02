@@ -19,7 +19,7 @@
 //   M365 GDAP Tier 3                 Reader, Monitoring Contributor, remove delegation
 //   M365 GDAP Tier 3 Privileged      Contributor (active only while PIM-activated)
 //   M365 GDAP GA <client>            none (client-tenant escape hatch, used to onboard)
-//   Finance security group           Cost Management Reader (optional, see financeGroupId)
+//   M365 GDAP Finance                Cost Management Reader (A/P cost allocation)
 //   Unio App service principal       Reader, Cost Management Reader (optional)
 
 targetScope = 'subscription'
@@ -45,8 +45,8 @@ param tier3GroupId string = 'b5fe58ad-96fc-4c9b-b54c-2c0088475cc2'
 @description('M365 GDAP Tier 3 Privileged group object ID (PIM for groups, eligible members only).')
 param tier3PrivilegedGroupId string = '25695eb2-b99e-400a-8663-e6d0eeefae91'
 
-@description('Optional. Object ID of a Finance SECURITY group for cost data. Lighthouse rejects Microsoft 365 groups, so the "Finance" M365 group cannot be used. Leave empty until the security group exists.')
-param financeGroupId string = ''
+@description('M365 GDAP Finance group object ID (security group, cost data only). Lighthouse rejects Microsoft 365 groups, so the "Finance" M365 group is not used. Empty removes the Finance grant.')
+param financeGroupId string = '4d801e06-4493-402d-9b4c-384249942857'
 
 @description('Optional. This client\'s "M365 GDAP Tier 2 Scoped - <client>" group object IDs, for example Mako Mining. Empty for most clients.')
 param scopedTier2GroupIds array = []
@@ -74,7 +74,7 @@ var tierAuthorizations = [
 ]
 
 var financeAuthorizations = empty(financeGroupId) ? [] : [
-  { principalId: financeGroupId, principalIdDisplayName: 'Unio Finance', roleDefinitionId: roles.costManagementReader }
+  { principalId: financeGroupId, principalIdDisplayName: 'M365 GDAP Finance', roleDefinitionId: roles.costManagementReader }
 ]
 
 var scopedAuthorizations = flatten(map(scopedTier2GroupIds, g => [
